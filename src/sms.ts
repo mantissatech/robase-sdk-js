@@ -1,10 +1,14 @@
 import type { Robase, RequestOptions } from './client.ts';
 import { ValidationError } from './errors.ts';
 import {
+  MAX_BATCH_NUMBERS,
   MAX_MESSAGE_LENGTH,
   type Message,
+  type SendSMSBatchParams,
   type SendSMSParams,
   type SendSMSResponse,
+  type SMSBatch,
+  type SMSBatchAccepted,
 } from './types.ts';
 
 /** The `/v1/sms` endpoints. Access via `robase.sms`. */
@@ -52,6 +56,52 @@ export class SMSResource {
       'POST',
       '/v1/sms/send',
       params,
+      options,
+    );
+  }
+
+  /**
+   * Sends one message to many numbers. Each number becomes one SMS with its
+   * own ID, price and webhooks. Read the result with {@link getBatch}, or
+   * subscribe to the `sms.batch.completed` webhook.
+   */
+  async sendBatch(
+    params: SendSMSBatchParams,
+    options?: RequestOptions,
+  ): Promise<SMSBatchAccepted> {
+    const count = params?.phone_numbers?.length ?? 0;
+    if (count === 0 || count > MAX_BATCH_NUMBERS) {
+      throw new ValidationError({
+        type: 'validation_error',
+        message: `phone_numbers needs 1 to ${MAX_BATCH_NUMBERS} numbers`,
+      });
+    }
+    if (!params.message) {
+      throw new ValidationError({
+        type: 'validation_error',
+        message: 'message is required',
+      });
+    }
+    return this.#client.request<SMSBatchAccepted>(
+      'POST',
+      '/v1/sms/send',
+      params,
+      options,
+    );
+  }
+
+  /** Retrieves the state of a batch and the result of each number. */
+  async getBatch(batchId: string, options?: RequestOptions): Promise<SMSBatch> {
+    if (!batchId) {
+      throw new ValidationError({
+        type: 'validation_error',
+        message: 'batchId is required',
+      });
+    }
+    return this.#client.request<SMSBatch>(
+      'GET',
+      `/v1/sms/batches/${encodeURIComponent(batchId)}`,
+      undefined,
       options,
     );
   }
