@@ -27,8 +27,14 @@ export type {
   OTPStatus,
   SendOTPParams,
   SendOTPResponse,
+  SendSMSBatchParams,
   SendSMSParams,
   SendSMSResponse,
+  SMSBatch,
+  SMSBatchAccepted,
+  SMSBatchResult,
+  SMSBatchStatus,
+  SMSType,
   VerifyOTPParams,
   VerifyOTPResponse,
 } from './types.ts';
@@ -44,6 +50,8 @@ export {
 export type {
   CreditWebhookData,
   OTPWebhookData,
+  SMSBatchHeldWebhookData,
+  SMSBatchWebhookData,
   SMSWebhookData,
   WebhookEvent,
   WebhookPayload,

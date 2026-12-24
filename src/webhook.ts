@@ -16,6 +16,9 @@ export type WebhookEvent =
   | 'sms.sent'
   | 'sms.delivered'
   | 'sms.failed'
+  | 'sms.blocked'
+  | 'sms.batch.completed'
+  | 'sms.batch.held'
   | 'credit_balance.low'
   | 'credit_balance.exhausted'
   | 'credit_balance.topped_up';
@@ -39,6 +42,23 @@ export interface SMSWebhookData {
   credit_cost: number;
 }
 
+/** The totals of a batch send. */
+export interface SMSBatchWebhookData {
+  batch_id: string;
+  total: number;
+  accepted: number;
+  failed: number;
+}
+
+/** Marketing SMS that wait for sending hours. */
+export interface SMSBatchHeldWebhookData {
+  campaign_id: string;
+  campaign_name: string;
+  country_code: string;
+  reason: string;
+  next_send_at: string;
+}
+
 export interface CreditWebhookData {
   workspace_id: string;
   balance: number;
@@ -56,9 +76,19 @@ export type WebhookPayload =
       data: OTPWebhookData;
     }
   | {
-      event: 'sms.sent' | 'sms.delivered' | 'sms.failed';
+      event: 'sms.sent' | 'sms.delivered' | 'sms.failed' | 'sms.blocked';
       timestamp: string;
       data: SMSWebhookData;
+    }
+  | {
+      event: 'sms.batch.completed';
+      timestamp: string;
+      data: SMSBatchWebhookData;
+    }
+  | {
+      event: 'sms.batch.held';
+      timestamp: string;
+      data: SMSBatchHeldWebhookData;
     }
   | {
       event: 'credit_balance.low' | 'credit_balance.exhausted' | 'credit_balance.topped_up';

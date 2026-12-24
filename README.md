@@ -110,6 +110,8 @@ try {
 |---|---|
 | `robase.sms.send(params, options?)` | `POST /v1/sms/send` |
 | `robase.sms.get(id, options?)` | `GET /v1/sms/{id}` |
+| `robase.sms.sendBatch(params, options?)` | `POST /v1/sms/send` with `phone_numbers` |
+| `robase.sms.getBatch(batchId, options?)` | `GET /v1/sms/batches/{id}` |
 
 ```ts
 const msg = await robase.sms.send({
@@ -122,6 +124,44 @@ const msg = await robase.sms.send({
 `send` resolves as soon as the message is queued and charged — `status` is always
 `pending`. Subscribe to the `sms.delivered` / `sms.failed` webhooks, or poll
 `sms.get`, to learn the outcome.
+
+#### Marketing SMS
+
+Set `type` to send an offer, a greeting or a newsletter. Robase sends it as a
+campaign. Messages with one `campaign` name are one campaign.
+
+```ts
+const msg = await robase.sms.send({
+  phone_number: '+2348012345678',
+  message: 'Merry Christmas from Mavi School.',
+  type: 'marketing',
+  campaign: 'christmas-2026',
+});
+// msg.status is 'scheduled' and msg.send_at is set outside sending hours.
+```
+
+Marketing SMS must be enabled for the workspace. If not, `error.type` is
+`marketing_not_enabled`.
+
+#### Many numbers
+
+```ts
+const accepted = await robase.sms.sendBatch(
+  {
+    phone_numbers: ['+2348012345678', '+2348012345679'], // 1,000 at most
+    message: 'Your order has shipped.',
+  },
+  { idempotencyKey: 'ship-7781' },
+);
+
+const batch = await robase.sms.getBatch(accepted.batch_id);
+for (const r of batch.results) {
+  // r.status is 'pending', 'accepted' (r.id is the SMS) or 'failed' (r.error_type).
+}
+```
+
+Each number becomes one SMS with its own ID, price and webhooks. The
+`sms.batch.completed` webhook gives the totals.
 
 ## Errors
 
@@ -212,7 +252,8 @@ app.post('/webhooks/robase', express.raw({ type: 'application/json' }), async (r
 right payload type.
 
 Events: `otp.sent`, `otp.delivered`, `otp.verified`, `otp.expired`, `otp.failed`,
-`sms.sent`, `sms.delivered`, `sms.failed`, `credit_balance.low`,
+`sms.sent`, `sms.delivered`, `sms.failed`, `sms.blocked`, `sms.batch.completed`,
+`sms.batch.held`, `credit_balance.low`,
 `credit_balance.exhausted`, `credit_balance.topped_up`.
 
 ## Countries and guides

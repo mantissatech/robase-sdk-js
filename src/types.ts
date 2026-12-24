@@ -2,7 +2,14 @@
 export type OTPStatus = 'pending' | 'sent' | 'verified' | 'expired' | 'failed';
 
 /** Delivery state of a transactional SMS. */
-export type MessageStatus = 'pending' | 'sent' | 'delivered' | 'failed';
+/** `scheduled` is a marketing SMS that waits for sending hours. */
+export type MessageStatus = 'pending' | 'sent' | 'delivered' | 'failed' | 'scheduled';
+
+/** `marketing` is an offer, a greeting or a newsletter. Robase sends it as a campaign. */
+export type SMSType = 'transactional' | 'marketing';
+
+/** The most phone numbers `sms.sendBatch` accepts. */
+export const MAX_BATCH_NUMBERS = 1000;
 
 /** The longest message body `sms.send` accepts. */
 export const MAX_MESSAGE_LENGTH = 918;
@@ -89,6 +96,12 @@ export interface SendSMSParams {
   message: string;
   /** Arbitrary data stored with the message and echoed back by `sms.get`. */
   metadata?: Record<string, unknown>;
+  /** `transactional` (default) or `marketing`. */
+  type?: SMSType;
+  /** The campaign name of a marketing SMS. */
+  campaign?: string;
+  /** `false` keeps marketing text out of a campaign. */
+  redirect?: boolean;
 }
 
 export interface SendSMSResponse {
@@ -96,9 +109,56 @@ export interface SendSMSResponse {
   phone_number: string;
   country_code: string;
   credit_cost: number;
-  /** Always `pending` here; it transitions asynchronously. */
+  /** `pending`, or `scheduled` for a marketing SMS outside sending hours. */
   status: MessageStatus;
   created_at: string;
+  /** `promotional` on a marketing SMS. */
+  class?: string;
+  /** The campaign a marketing SMS joined. */
+  campaign_id?: string;
+  /** `true` when Robase sent marketing text as a campaign. */
+  redirected?: boolean;
+  /** Set with the status `scheduled`. */
+  send_at?: string;
+}
+
+/** One message for many numbers. */
+export interface SendSMSBatchParams extends Omit<SendSMSParams, 'phone_number'> {
+  /** Destinations in E.164 format, 1 to {@link MAX_BATCH_NUMBERS}. */
+  phone_numbers: string[];
+}
+
+export type SMSBatchStatus = 'processing' | 'completed';
+
+export interface SMSBatchAccepted {
+  /** Pass it to `sms.getBatch`. */
+  batch_id: string;
+  status: SMSBatchStatus;
+  /** The numbers, with repeats removed. */
+  total: number;
+  created_at: string;
+}
+
+export interface SMSBatchResult {
+  phone_number: string;
+  status: 'pending' | 'accepted' | 'failed';
+  /** The SMS of an accepted number. */
+  id?: string;
+  /** Why a number failed. */
+  error_type?: string;
+}
+
+/** The batch record returned by `sms.getBatch`. */
+export interface SMSBatch {
+  batch_id: string;
+  status: SMSBatchStatus;
+  total: number;
+  accepted: number;
+  failed: number;
+  pending: number;
+  created_at: string;
+  completed_at?: string;
+  results: SMSBatchResult[];
 }
 
 /** The full message record returned by `sms.get`. */
@@ -111,4 +171,8 @@ export interface Message {
   status: MessageStatus;
   metadata?: Record<string, unknown>;
   created_at: string;
+  class?: string;
+  campaign_id?: string;
+  redirected?: boolean;
+  send_at?: string;
 }
