@@ -44,6 +44,13 @@
     "2fa",
     "verification",
     "transactional-sms",
+    "sms-otp",
+    "otp-api",
+    "sms-api",
+    "nigeria",
+    "ghana",
+    "kenya",
+    "south-africa",
     "africa"
   ],
   "scripts": {
