@@ -127,7 +127,8 @@ export async function verifyWebhookSignature(
   signature: string | null | undefined,
   secret: string,
 ): Promise<boolean> {
-  if (!signature) return false;
+  // An HMAC under an empty key is one anybody can compute.
+  if (!signature || !secret) return false;
   const expected = await signWebhookPayload(payload, secret);
   return timingSafeEqual(expected, signature);
 }
