@@ -37,6 +37,8 @@ export interface SendOTPResponse {
   /** RFC 3339 timestamp after which the code can no longer be verified. */
   expires_at: string;
   created_at: string;
+  /** Present only with a test key. No phone gets a test code. */
+  sandbox?: { code: string };
 }
 
 export interface VerifyOTPParams {
@@ -111,4 +113,103 @@ export interface Message {
   status: MessageStatus;
   metadata?: Record<string, unknown>;
   created_at: string;
+}
+
+/** Paging and time filters shared by the list endpoints. */
+export interface ListParams {
+  /** RFC 3339. Only rows created at or after this time. */
+  from?: string;
+  /** RFC 3339. Only rows created before this time. */
+  to?: string;
+  /** 1 to 100. */
+  limit?: number;
+  offset?: number;
+}
+
+/** One page of a list endpoint. */
+export interface Page<T> {
+  data: T[];
+  total: number;
+  limit: number;
+  offset: number;
+}
+
+/** A message the sandbox accepted. Returned by `sandbox.inbox`. */
+export interface SandboxMessage {
+  id: string;
+  /** `otp` or `sms`. */
+  kind: string;
+  phone_number: string;
+  /** The full text, with the OTP code. */
+  body: string;
+  /** The simulated result, for example `delivered` or `failed`. */
+  outcome: string;
+  /** The OTP or SMS id that `otp.get` or `sms.get` takes. */
+  message_id?: string;
+  sender?: string;
+  created_at: string;
+}
+
+/** One API request. Returned by `requests.list` and `requests.get`. */
+export interface APIRequest {
+  /** The `Robase-Request-Id` value. */
+  id: string;
+  created_at: string;
+  method: string;
+  path: string;
+  query?: string;
+  status: number;
+  /** `error.type` of the response. Absent when the request passed. */
+  error_type?: string;
+  api_key_id?: string;
+  ip?: string;
+  user_agent?: string;
+  duration_ms: number;
+  // The fields below are returned by `requests.get` only. Secrets, phone
+  // numbers and message text show as `[masked]`.
+  request_headers?: Record<string, string>;
+  request_body?: string;
+  request_body_truncated?: boolean;
+  response_headers?: Record<string, string>;
+  response_body?: string;
+  response_body_truncated?: boolean;
+}
+
+/** Delivery state of a webhook event. */
+export type EventStatus = 'pending' | 'delivered' | 'failed';
+
+/** One attempt to deliver a webhook event. */
+export interface EventAttempt {
+  attempt: number;
+  /** `auto` for the queue, `retry` for a replay. */
+  trigger: 'auto' | 'retry';
+  /** 0 when no HTTP answer came back. */
+  status_code: number;
+  error?: string;
+  duration_ms: number;
+  created_at: string;
+}
+
+/** One webhook event Robase sent. Returned by `events.list` and `events.get`. */
+export interface EventDelivery {
+  /** The `X-Robase-Delivery-Id` value. */
+  id: string;
+  /** The event type, for example `sms.delivered`. */
+  type: string;
+  status: EventStatus;
+  /** The last HTTP status of the endpoint. */
+  status_code?: number;
+  url: string;
+  attempt_count: number;
+  last_error?: string;
+  created_at: string;
+  completed_at?: string;
+  // The fields below are returned by `events.get` only.
+  /** The body Robase signed. */
+  request_body?: string;
+  /** The `X-Robase-Signature` value. */
+  signature?: string;
+  /** The answer of the endpoint. */
+  response_body?: string;
+  attempts?: EventAttempt[];
 }

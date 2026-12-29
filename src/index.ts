@@ -3,6 +3,10 @@ export type { FetchLike, RequestOptions, RobaseOptions } from './client.ts';
 
 export { OTPResource } from './otp.ts';
 export { SMSResource } from './sms.ts';
+export { SandboxResource } from './sandbox.ts';
+export type { SandboxInboxParams } from './sandbox.ts';
+export { EventsResource, RequestsResource } from './developer.ts';
+export type { ListEventsParams, ListRequestsParams } from './developer.ts';
 
 export {
   AuthenticationError,
@@ -21,10 +25,17 @@ export type { RobaseErrorType } from './errors.ts';
 
 export { MAX_MESSAGE_LENGTH } from './types.ts';
 export type {
+  APIRequest,
+  EventAttempt,
+  EventDelivery,
+  EventStatus,
+  ListParams,
   Message,
   MessageStatus,
   OTP,
   OTPStatus,
+  Page,
+  SandboxMessage,
   SendOTPParams,
   SendOTPResponse,
   SendSMSParams,
