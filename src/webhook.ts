@@ -27,6 +27,8 @@ export interface OTPWebhookData {
   id: string;
   phone_number: string;
   country_code: string;
+  /** The sender name on the first attempt. */
+  sender_id?: string;
   status: OTPStatus;
   provider: string;
   credit_cost: number;
@@ -36,6 +38,8 @@ export interface SMSWebhookData {
   id: string;
   phone_number: string;
   country_code: string;
+  /** The sender name on the first attempt. */
+  sender_id?: string;
   message: string;
   status: MessageStatus;
   provider: string;

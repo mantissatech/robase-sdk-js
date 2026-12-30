@@ -28,6 +28,11 @@ export interface SendOTPParams {
   ttl_seconds?: number;
   /** Arbitrary data stored with the OTP and echoed back by `otp.get`. */
   metadata?: Record<string, unknown>;
+  /**
+   * One of your approved sender IDs for the country of the number. Omit to
+   * use the workspace default. See `senderIds.list`.
+   */
+  sender_id?: string;
 }
 
 export interface SendOTPResponse {
@@ -44,6 +49,8 @@ export interface SendOTPResponse {
   /** RFC 3339 timestamp after which the code can no longer be verified. */
   expires_at: string;
   created_at: string;
+  /** The sender name on the first attempt. Absent on a WhatsApp code. */
+  sender_id?: string;
   /** Present only with a test key. No phone gets a test code. */
   sandbox?: { code: string };
 }
@@ -87,6 +94,8 @@ export interface OTP {
   delivered_at?: string;
   verified_at?: string;
   expired_at: string;
+  /** The sender name on the first attempt. */
+  sender_id?: string;
   metadata?: Record<string, unknown>;
   created_at: string;
 }
@@ -104,6 +113,12 @@ export interface SendSMSParams {
   campaign?: string;
   /** `false` keeps marketing text out of a campaign. */
   redirect?: boolean;
+
+  /**
+   * One of your approved sender IDs for the country of the number. Omit to
+   * use the workspace default. See `senderIds.list`.
+   */
+  sender_id?: string;
 }
 
 export interface SendSMSResponse {
@@ -113,6 +128,8 @@ export interface SendSMSResponse {
   credit_cost: number;
   /** `pending`, or `scheduled` for a marketing SMS outside sending hours. */
   status: MessageStatus;
+  /** The sender name on the first attempt. */
+  sender_id?: string;
   created_at: string;
   /** `promotional` on a marketing SMS. */
   class?: string;
@@ -171,12 +188,30 @@ export interface Message {
   message: string;
   credit_cost: number;
   status: MessageStatus;
+  /** The sender name on the first attempt. */
+  sender_id?: string;
   metadata?: Record<string, unknown>;
   created_at: string;
   class?: string;
   campaign_id?: string;
   redirected?: boolean;
   send_at?: string;
+}
+
+/** State of a sender ID on one Nigeria network. */
+export type SenderNetworkStatus = 'approved' | 'pending' | 'rejected';
+
+/** An approved sender ID. Returned by `senderIds.list`. */
+export interface SenderID {
+  sender_id: string;
+  /** ISO 3166-1 alpha-2 code of the country the name is approved for. */
+  country_code: string;
+  /** A `marketing` name is for marketing SMS only. */
+  traffic: 'transactional' | 'marketing' | 'both';
+  /** True for the name used when a request has no `sender_id`. */
+  default: boolean;
+  /** Nigeria only, by network: `mtn`, `airtel`, `glo`, `9mobile`. */
+  networks?: Record<string, SenderNetworkStatus>;
 }
 
 /** Paging and time filters shared by the list endpoints. */

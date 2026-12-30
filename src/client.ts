@@ -7,10 +7,11 @@ import {
 import { EventsResource, RequestsResource } from './developer.ts';
 import { OTPResource } from './otp.ts';
 import { SandboxResource } from './sandbox.ts';
+import { SenderIDsResource } from './sender-ids.ts';
 import { SMSResource } from './sms.ts';
 
 /** SDK version, reported in the User-Agent. */
-export const VERSION = '1.1.0';
+export const VERSION = '1.2.0';
 
 /** Prefix of a sandbox key. */
 const TEST_KEY_PREFIX = 'robe_test_';
@@ -72,6 +73,8 @@ export class Robase {
   readonly otp: OTPResource;
   /** The `/v1/sms` endpoints. */
   readonly sms: SMSResource;
+  /** The `/v1/sender-ids` endpoint. */
+  readonly senderIds: SenderIDsResource;
   /** The `/v1/sandbox` endpoints. Test keys only. */
   readonly sandbox: SandboxResource;
   /** The `/v1/requests` endpoints. */
@@ -131,6 +134,7 @@ export class Robase {
 
     this.otp = new OTPResource(this);
     this.sms = new SMSResource(this);
+    this.senderIds = new SenderIDsResource(this);
     this.sandbox = new SandboxResource(this);
     this.requests = new RequestsResource(this);
     this.events = new EventsResource(this);

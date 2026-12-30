@@ -16,6 +16,9 @@ export type RobaseErrorType =
   | 'event_not_found'
   | 'webhook_not_configured'
   | 'event_not_replayable'
+  | 'sender_id_required'
+  | 'sender_id_not_approved'
+  | 'sender_id_network_pending'
   | 'otp_not_found'
   | 'sms_not_found'
   | 'otp_expired'
@@ -86,6 +89,12 @@ export class ConflictError extends RobaseError {}
 /** A rate limit tripped (429). `retryAfter` says how long to wait. */
 export class RateLimitError extends RobaseError {}
 
+/**
+ * The sender ID cannot be used (HTTP 422). `type` is `sender_id_required`,
+ * `sender_id_not_approved` or `sender_id_network_pending`. Nothing is charged.
+ */
+export class SenderIDError extends RobaseError {}
+
 /** The API failed unexpectedly (5xx). */
 export class ServerError extends RobaseError {}
 
@@ -114,6 +123,8 @@ function classFor(status: number, type: string): typeof RobaseError {
       return NotFoundError;
     case 409:
       return ConflictError;
+    case 422:
+      return type.startsWith('sender_id_') ? SenderIDError : RobaseError;
     case 429:
       return RateLimitError;
     default:
