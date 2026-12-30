@@ -3,6 +3,7 @@ export type { FetchLike, RequestOptions, RobaseOptions } from './client.ts';
 
 export { OTPResource } from './otp.ts';
 export { SMSResource } from './sms.ts';
+export { SenderIDsResource } from './sender-ids.ts';
 export { SandboxResource } from './sandbox.ts';
 export type { SandboxInboxParams } from './sandbox.ts';
 export { EventsResource, RequestsResource } from './developer.ts';
@@ -15,6 +16,7 @@ export {
   InsufficientCreditsError,
   NotFoundError,
   RateLimitError,
+  SenderIDError,
   RobaseError,
   ServerError,
   SpamDetectedError,
@@ -36,6 +38,8 @@ export type {
   OTPStatus,
   Page,
   SandboxMessage,
+  SenderID,
+  SenderNetworkStatus,
   SendOTPParams,
   SendOTPResponse,
   SendSMSParams,

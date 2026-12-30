@@ -123,6 +123,31 @@ const msg = await robase.sms.send({
 `pending`. Subscribe to the `sms.delivered` / `sms.failed` webhooks, or poll
 `sms.get`, to learn the outcome.
 
+### Sender IDs
+
+| Method | Endpoint |
+|---|---|
+| `robase.senderIds.list(options?)` | `GET /v1/sender-ids` |
+
+With more than one approved sender ID, pass `sender_id` to choose one for a
+request. Without it, the workspace default is used.
+
+```ts
+const { data } = await robase.senderIds.list();
+
+const msg = await robase.sms.send({
+  phone_number: '+2348012345678',
+  message: 'Your order #12345 has shipped.',
+  sender_id: 'MAVIPAY',
+});
+msg.sender_id; // the name that was used
+
+await robase.otp.send({ phone_number: '+2348012345678', sender_id: 'MAVIPAY' });
+```
+
+A name that is not approved for the country throws a `SenderIDError` with
+`type === 'sender_id_not_approved'`. Nothing is charged.
+
 ### Sandbox
 
 A test key starts with `robe_test_`. With a test key, no message reaches a phone
@@ -217,6 +242,7 @@ try {
 | `SpamDetectedError` | 403 | `spam_detected` |
 | `NotFoundError` | 404 | `otp_not_found`, `sms_not_found` |
 | `ConflictError` | 409 | `otp_expired`, `otp_already_verified`, `max_attempts_exceeded` |
+| `SenderIDError` | 422 | `sender_id_required`, `sender_id_not_approved`, `sender_id_network_pending` |
 | `RateLimitError` | 429 | `rate_limited` — see `error.retryAfter` |
 | `ServerError` | 5xx | `internal_error` |
 | `ConnectionError` | — | network failure, timeout, or abort |
