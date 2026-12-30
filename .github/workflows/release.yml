@@ -14,7 +14,7 @@ jobs:
     environment: release
     permissions:
       contents: write # create the GitHub release
-      id-token: write # npm provenance
+      id-token: write # npm trusted publishing (OIDC) and provenance
     steps:
       - uses: actions/checkout@v4
 
@@ -44,9 +44,9 @@ jobs:
 
       - name: Publish
         # A prerelease tag (v1.2.0-rc.1) goes out under the `next` dist-tag so it
-        # never becomes the default install.
+        # never becomes the default install. Auth is npm trusted publishing, tied to
+        # this repo, this filename and the `release` environment - no token needed.
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
           case "$TAG" in
