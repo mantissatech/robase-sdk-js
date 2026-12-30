@@ -137,7 +137,7 @@ export interface Page<T> {
 /** A message the sandbox accepted. Returned by `sandbox.inbox`. */
 export interface SandboxMessage {
   id: string;
-  /** `otp` or `sms`. */
+  /** `otp`, `sms` or `whatsapp`. */
   kind: string;
   phone_number: string;
   /** The full text, with the OTP code. */
