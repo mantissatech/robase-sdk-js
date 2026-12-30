@@ -4,11 +4,16 @@ import {
   ValidationError,
   errorFromResponse,
 } from './errors.ts';
+import { EventsResource, RequestsResource } from './developer.ts';
 import { OTPResource } from './otp.ts';
+import { SandboxResource } from './sandbox.ts';
 import { SMSResource } from './sms.ts';
 
 /** SDK version, reported in the User-Agent. */
-export const VERSION = '1.0.0';
+export const VERSION = '1.1.0';
+
+/** Prefix of a sandbox key. */
+const TEST_KEY_PREFIX = 'robe_test_';
 
 /** Production API endpoint. */
 export const DEFAULT_BASE_URL = 'https://api.robase.dev';
@@ -67,6 +72,17 @@ export class Robase {
   readonly otp: OTPResource;
   /** The `/v1/sms` endpoints. */
   readonly sms: SMSResource;
+  /** The `/v1/sandbox` endpoints. Test keys only. */
+  readonly sandbox: SandboxResource;
+  /** The `/v1/requests` endpoints. */
+  readonly requests: RequestsResource;
+  /** The `/v1/events` endpoints. */
+  readonly events: EventsResource;
+  /**
+   * `test` for a sandbox key (`robe_test_`), otherwise `live`.
+   * A test key sends no real message and uses no real credit.
+   */
+  readonly mode: 'live' | 'test';
 
   readonly baseUrl: string;
   readonly maxRetries: number;
@@ -111,13 +127,29 @@ export class Robase {
     this.timeout = options.timeout ?? DEFAULT_TIMEOUT_MS;
     this.maxRetries = options.maxRetries ?? DEFAULT_MAX_RETRIES;
 
+    this.mode = apiKey.startsWith(TEST_KEY_PREFIX) ? 'test' : 'live';
+
     this.otp = new OTPResource(this);
     this.sms = new SMSResource(this);
+    this.sandbox = new SandboxResource(this);
+    this.requests = new RequestsResource(this);
+    this.events = new EventsResource(this);
+  }
+
+  /** Builds a query string from the set values. Internal. */
+  query(params: object): string {
+    const qs = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined && value !== null && value !== '') {
+        qs.set(key, String(value));
+      }
+    }
+    const text = qs.toString();
+    return text ? `?${text}` : '';
   }
 
   /**
-   * Issues an API call and returns the decoded body. Internal — use the `otp`
-   * and `sms` resources.
+   * Issues an API call and returns the decoded body. Internal — use the resources.
    */
   async request<T>(
     method: 'GET' | 'POST',

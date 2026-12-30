@@ -53,16 +53,22 @@ export type WebhookPayload =
   | {
       event: 'otp.sent' | 'otp.delivered' | 'otp.verified' | 'otp.expired' | 'otp.failed';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: OTPWebhookData;
     }
   | {
       event: 'sms.sent' | 'sms.delivered' | 'sms.failed';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: SMSWebhookData;
     }
   | {
       event: 'credit_balance.low' | 'credit_balance.exhausted' | 'credit_balance.topped_up';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: CreditWebhookData;
     };
 
