@@ -126,3 +126,14 @@ describe('parseWebhook', () => {
     );
   });
 });
+
+describe('verifyWebhookSignature with an unset secret', () => {
+  // An HMAC under an empty key is one anybody can compute.
+  it('rejects a signature forged with an empty key', async () => {
+    const { createHmac } = await import('node:crypto');
+    const body = '{"event":"otp.verified"}';
+    const forged = createHmac('sha256', '').update(body).digest('hex');
+    assert.equal(await verifyWebhookSignature(body, forged, ''), false);
+    await assert.rejects(parseWebhook(body, forged, ''), SignatureVerificationError);
+  });
+});

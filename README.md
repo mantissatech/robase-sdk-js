@@ -163,6 +163,73 @@ for (const r of batch.results) {
 Each number becomes one SMS with its own ID, price and webhooks. The
 `sms.batch.completed` webhook gives the totals.
 
+### Sandbox
+
+A test key starts with `robe_test_`. With a test key, no message reaches a phone
+and no real credit is used. `robase.mode` is `'test'` for a test key.
+
+| Method | Endpoint |
+|---|---|
+| `robase.sandbox.inbox(params?, options?)` | `GET /v1/sandbox/inbox` |
+| `robase.sandbox.reset(options?)` | `POST /v1/sandbox/reset` |
+
+```ts
+const robase = new Robase({ apiKey: process.env.ROBASE_TEST_KEY });
+
+const sent = await robase.otp.send({ phone_number: '+2348030000000' });
+sent.sandbox?.code;                       // the code, test keys only
+
+const { data } = await robase.sandbox.inbox({ phone_number: '+2348030000000' });
+data[0].body;                             // the full message text
+```
+
+The last 4 digits of the phone number select the result:
+
+| Ending | Result |
+|---|---|
+| `0001` | Failed delivery report, credit refunded |
+| `0002` | No delivery report |
+| `0003` | Delivered by the fallback route |
+| `0004` | Delivered after 60 seconds |
+| `0005` | Blocked (SMS only) |
+| `0006` | `402 insufficient_credits` |
+| `0007` | `429 rate_limited` |
+| other | Delivered after 2 seconds |
+
+A test key can call `otp`, `sms`, `sandbox`, `requests` and `events`. Other calls
+throw with `error.type === 'sandbox_unsupported'`.
+
+### Requests and events
+
+Read the API requests of the workspace and the webhook events Robase sent. A test
+key reads the sandbox.
+
+| Method | Endpoint |
+|---|---|
+| `robase.requests.list(params?, options?)` | `GET /v1/requests` |
+| `robase.requests.get(id, options?)` | `GET /v1/requests/{id}` |
+| `robase.events.list(params?, options?)` | `GET /v1/events` |
+| `robase.events.get(id, options?)` | `GET /v1/events/{id}` |
+| `robase.events.replay(id, options?)` | `POST /v1/events/{id}/replay` |
+
+```ts
+// Find the refused requests of the last hour.
+const refused = await robase.requests.list({
+  status: 'error',
+  from: new Date(Date.now() - 3_600_000).toISOString(),
+});
+
+// Send each failed webhook again, after you fix the endpoint.
+const failed = await robase.events.list({ status: 'failed' });
+for (const event of failed.data) {
+  await robase.events.replay(event.id);
+}
+```
+
+A request ID is the `Robase-Request-Id` response header. An event ID is the
+`X-Robase-Delivery-Id` header of the webhook. A replay goes to the endpoint URL
+that is saved now, has the same delivery ID, and needs a full API key.
+
 ## Errors
 
 Every non-2xx response throws a subclass of `RobaseError`. Match on the class, or
@@ -250,6 +317,8 @@ app.post('/webhooks/robase', express.raw({ type: 'application/json' }), async (r
 
 `event.event` discriminates the union, so a `switch` narrows `event.data` to the
 right payload type.
+
+A sandbox event has `event.mode === 'test'`. A live event has no `mode`.
 
 Events: `otp.sent`, `otp.delivered`, `otp.verified`, `otp.expired`, `otp.failed`,
 `sms.sent`, `sms.delivered`, `sms.failed`, `sms.blocked`, `sms.batch.completed`,

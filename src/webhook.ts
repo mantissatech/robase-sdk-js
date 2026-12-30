@@ -73,11 +73,15 @@ export type WebhookPayload =
   | {
       event: 'otp.sent' | 'otp.delivered' | 'otp.verified' | 'otp.expired' | 'otp.failed';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: OTPWebhookData;
     }
   | {
       event: 'sms.sent' | 'sms.delivered' | 'sms.failed' | 'sms.blocked';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: SMSWebhookData;
     }
   | {
@@ -93,6 +97,8 @@ export type WebhookPayload =
   | {
       event: 'credit_balance.low' | 'credit_balance.exhausted' | 'credit_balance.topped_up';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: CreditWebhookData;
     };
 
@@ -157,7 +163,8 @@ export async function verifyWebhookSignature(
   signature: string | null | undefined,
   secret: string,
 ): Promise<boolean> {
-  if (!signature) return false;
+  // An HMAC under an empty key is one anybody can compute.
+  if (!signature || !secret) return false;
   const expected = await signWebhookPayload(payload, secret);
   return timingSafeEqual(expected, signature);
 }
