@@ -155,6 +155,8 @@ A name that is not approved for the country throws a `SenderIDError` with
 | `robase.emails.send(params, options?)` | `POST /v1/emails` |
 | `robase.emails.sendBatch(emails, options?)` | `POST /v1/emails/batch` |
 | `robase.emails.get(id, options?)` | `GET /v1/emails/{id}` |
+| `robase.emails.update(id, params, options?)` | `PATCH /v1/emails/{id}` |
+| `robase.emails.cancel(id, options?)` | `POST /v1/emails/{id}/cancel` |
 | `robase.emails.list(params?, options?)` | `GET /v1/emails` |
 | `robase.domains.create({ name }, options?)` | `POST /v1/domains` |
 | `robase.domains.list(options?)` | `GET /v1/domains` |
@@ -182,7 +184,30 @@ email.last_event; // 'queued', 'sent', 'delivered', 'bounced', ...
 ```
 
 A batch has 1 to 100 emails. Each email is checked before one is sent.
-Attachments, scheduled sends and templates are not supported yet.
+
+Send a file as base64, or send at a later time:
+
+```ts
+await robase.emails.send({
+  from: 'Acme <orders@mail.acme.com>',
+  to: 'ada@example.com',
+  subject: 'Your receipt',
+  html: '<p>Thank you.</p>',
+  attachments: [{ filename: 'receipt.pdf', content: pdf.toString('base64') }],
+});
+
+const { id } = await robase.emails.send({
+  from: 'Acme <billing@mail.acme.com>',
+  to: 'ada@example.com',
+  subject: 'Your invoice is due tomorrow',
+  text: 'Pay invoice 1042 before 16 January.',
+  scheduled_at: '2027-01-15T09:00:00Z',
+});
+await robase.emails.cancel(id); // refunds the credits
+```
+
+An email takes 20 files and 10 MB at most. A scheduled email takes no
+attachments. Templates are not supported yet.
 
 ### Sandbox
 

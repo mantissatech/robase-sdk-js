@@ -10,6 +10,7 @@ export type {
   DomainRecord,
   DomainStatus,
   Email,
+  EmailAttachment,
   EmailList,
   EmailStatus,
   EmailTag,

@@ -6,6 +6,16 @@ export interface EmailTag {
   value: string;
 }
 
+/** A file on an email. */
+export interface EmailAttachment {
+  filename: string;
+  /** The file bytes as base64. */
+  content: string;
+  content_type?: string;
+  /** Shows an image in the HTML with `cid:`. */
+  content_id?: string;
+}
+
 /** The body of `emails.send`. Give `html`, `text` or both. */
 export interface SendEmailParams {
   /** `Name <address>` or an address on a verified domain. */
@@ -20,10 +30,15 @@ export interface SendEmailParams {
   reply_to?: string | string[];
   headers?: Record<string, string>;
   tags?: EmailTag[];
+  /** 20 files and 10 MB at most. Not allowed in a batch. */
+  attachments?: EmailAttachment[];
+  /** An ISO 8601 time, 30 days ahead at most. Not allowed in a batch. */
+  scheduled_at?: string;
 }
 
 /** The state of an email. */
 export type EmailStatus =
+  | 'scheduled'
   | 'queued'
   | 'sent'
   | 'delivered'
@@ -49,6 +64,8 @@ export interface Email {
   headers?: Record<string, string>;
   tags: EmailTag[];
   last_event: EmailStatus;
+  /** `null` for an email with no wait. */
+  scheduled_at?: string | null;
   created_at: string;
 }
 
@@ -139,6 +156,25 @@ export class EmailsResource {
     return this.#client.request<Email>(
       'GET',
       `/v1/emails/${encodeURIComponent(id)}`,
+      undefined,
+      options,
+    );
+  }
+
+  /** Moves a scheduled email to a new time. */
+  async update(
+    id: string,
+    params: { scheduled_at: string },
+    options?: RequestOptions,
+  ): Promise<{ object: 'email'; id: string }> {
+    return this.#client.request('PATCH', `/v1/emails/${encodeURIComponent(id)}`, params, options);
+  }
+
+  /** Stops a scheduled email. The credits are refunded. */
+  async cancel(id: string, options?: RequestOptions): Promise<{ object: 'email'; id: string }> {
+    return this.#client.request(
+      'POST',
+      `/v1/emails/${encodeURIComponent(id)}/cancel`,
       undefined,
       options,
     );

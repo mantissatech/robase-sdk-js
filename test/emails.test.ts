@@ -49,10 +49,40 @@ describe('emails', () => {
     assert.equal(requests[2]!.url, 'https://api.test.local/v1/emails');
   });
 
+  it('sends a file and a schedule', async () => {
+    const { client, requests } = stubClient({ body: { id: 'em_1' } });
+    const body = {
+      ...params,
+      attachments: [{ filename: 'receipt.pdf', content: 'JVBERi0=' }],
+    };
+    await client.emails.send(body);
+    assert.deepEqual(requests[0]!.body, body);
+    await client.emails.send({ ...params, scheduled_at: '2027-01-15T09:00:00Z' });
+    assert.equal(
+      (requests[1]!.body as { scheduled_at: string }).scheduled_at,
+      '2027-01-15T09:00:00Z',
+    );
+  });
+
+  it('moves and cancels a scheduled email', async () => {
+    const { client, requests } = stubClient([
+      { body: { object: 'email', id: 'em_1' } },
+      { body: { object: 'email', id: 'em_1' } },
+    ]);
+    await client.emails.update('em_1', { scheduled_at: '2027-01-16T09:00:00Z' });
+    assert.equal(requests[0]!.method, 'PATCH');
+    assert.equal(requests[0]!.url, 'https://api.test.local/v1/emails/em_1');
+    assert.deepEqual(requests[0]!.body, { scheduled_at: '2027-01-16T09:00:00Z' });
+    const { id } = await client.emails.cancel('em_1');
+    assert.equal(id, 'em_1');
+    assert.equal(requests[1]!.method, 'POST');
+    assert.equal(requests[1]!.url, 'https://api.test.local/v1/emails/em_1/cancel');
+  });
+
   it('throws a typed error on a refused send', async () => {
     const { client } = stubClient({
       status: 400,
-      body: { error: { type: 'validation_error', message: 'attachments is not supported yet' } },
+      body: { error: { type: 'validation_error', message: 'template is not supported yet' } },
     });
     await assert.rejects(client.emails.send(params), ValidationError);
   });
