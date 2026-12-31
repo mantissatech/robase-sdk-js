@@ -31,6 +31,41 @@ export interface SendOTPParams {
   sender_id?: string;
 }
 
+/** A code sent to an email address in place of a phone number. */
+export interface SendOTPEmailParams {
+  /** One plain address, e.g. `user@example.com`. Do not send `phone_number`. */
+  email: string;
+  phone_number?: never;
+  /** Optional 4 to 8 digit code. Omit to let Robase generate one. */
+  code?: string;
+  /** Digits in the generated code, 4–8. Defaults to 6. */
+  code_length?: number;
+  /** How long the code stays valid, in seconds, up to 3600. Defaults to 600. */
+  ttl_seconds?: number;
+  /** Language of the email, e.g. `en` or `fr`. */
+  language?: string;
+  /** Arbitrary data stored with the OTP and echoed back by `otp.get`. */
+  metadata?: Record<string, unknown>;
+}
+
+export interface SendOTPEmailResponse {
+  /** Identifies the OTP. Pass it to `verify` and `get`. */
+  id: string;
+  email: string;
+  channel: 'email';
+  /** The email record. Absent with a test key. */
+  email_id?: string;
+  /** Always 0. The email record holds the price. */
+  credit_cost: number;
+  status: OTPStatus;
+  code_length: number;
+  /** RFC 3339 timestamp after which the code can no longer be verified. */
+  expires_at: string;
+  created_at: string;
+  /** Present only with a test key. No email is sent for a test code. */
+  sandbox?: { code: string };
+}
+
 export interface SendOTPResponse {
   /** Identifies the OTP. Pass it to `verify` and `get`. */
   id: string;
@@ -76,7 +111,10 @@ export interface VerifyOTPResponse {
 export interface OTP {
   id: string;
   workspace_id: string;
+  /** Empty for a code sent by email. */
   phone_number: string;
+  /** Set for a code sent by email. */
+  email?: string;
   country_code: string;
   credit_cost: number;
   provider?: string;

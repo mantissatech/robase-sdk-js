@@ -78,6 +78,8 @@ export type {
   SandboxMessage,
   SenderID,
   SenderNetworkStatus,
+  SendOTPEmailParams,
+  SendOTPEmailResponse,
   SendOTPParams,
   SendOTPResponse,
   SendSMSParams,

@@ -104,6 +104,13 @@ try {
 }
 ```
 
+Send the code by email in place of SMS. Give `phone_number` or `email`, never both:
+
+```ts
+const mailed = await robase.otp.send({ email: 'user@example.com' });
+await robase.otp.verify({ otp_id: mailed.id, code: '123456' });
+```
+
 ### SMS
 
 | Method | Endpoint |
