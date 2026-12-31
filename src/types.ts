@@ -11,7 +11,10 @@ export type SMSType = 'transactional' | 'marketing';
 /** The most phone numbers `sms.sendBatch` accepts. */
 export const MAX_BATCH_NUMBERS = 1000;
 
-/** The longest message body `sms.send` accepts. */
+/**
+ * The longest GSM-7 body `sms.send` accepts: 6 parts. A body with other
+ * characters is limited to 6 parts of 67, and the API checks that.
+ */
 export const MAX_MESSAGE_LENGTH = 918;
 
 // Field names mirror the wire format exactly — snake_case in and out. There is
@@ -103,7 +106,7 @@ export interface OTP {
 export interface SendSMSParams {
   /** Destination in E.164 format. */
   phone_number: string;
-  /** Message body, at most {@link MAX_MESSAGE_LENGTH} characters. */
+  /** Message body, at most 6 SMS parts. See {@link MAX_MESSAGE_LENGTH}. */
   message: string;
   /** Arbitrary data stored with the message and echoed back by `sms.get`. */
   metadata?: Record<string, unknown>;

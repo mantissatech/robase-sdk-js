@@ -17,8 +17,13 @@ export type WebhookEvent =
   | 'sms.delivered'
   | 'sms.failed'
   | 'sms.blocked'
-  | 'sms.batch.completed'
   | 'sms.batch.held'
+  | 'sms.batch.completed'
+  | 'email.sent'
+  | 'email.delivered'
+  | 'email.bounced'
+  | 'email.complained'
+  | 'email.failed'
   | 'credit_balance.low'
   | 'credit_balance.exhausted'
   | 'credit_balance.topped_up';
@@ -75,6 +80,18 @@ export interface CreditWebhookData {
  */
 export type WebhookPayload =
   | {
+      event:
+        | 'email.sent'
+        | 'email.delivered'
+        | 'email.bounced'
+        | 'email.complained'
+        | 'email.failed';
+      timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
+      data: Record<string, unknown>;
+    }
+  | {
       event: 'otp.sent' | 'otp.delivered' | 'otp.verified' | 'otp.expired' | 'otp.failed';
       timestamp: string;
       /** `test` for a sandbox event. Absent on a live event. */
@@ -91,11 +108,15 @@ export type WebhookPayload =
   | {
       event: 'sms.batch.completed';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: SMSBatchWebhookData;
     }
   | {
       event: 'sms.batch.held';
       timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
       data: SMSBatchHeldWebhookData;
     }
   | {

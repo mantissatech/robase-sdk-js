@@ -278,6 +278,7 @@ try {
 |---|---|---|
 | `ValidationError` | 400 | `validation_error`, `invalid_phone`, `country_not_supported` |
 | `AuthenticationError` | 401 | `unauthorized` |
+| `PermissionError` (extends `AuthenticationError`) | 403 | `kyc_required`, `workspace_suspended`, and other 403 types |
 | `InsufficientCreditsError` | 402 | `insufficient_credits` |
 | `SpamDetectedError` | 403 | `spam_detected` |
 | `NotFoundError` | 404 | `otp_not_found`, `sms_not_found` |
