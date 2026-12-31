@@ -169,6 +169,89 @@ describe('sms.send', () => {
   });
 });
 
+describe('sms marketing and batches', () => {
+  it('sends the marketing fields', async () => {
+    const { client, requests } = stubClient({
+      body: {
+        id: 'msg_2',
+        phone_number: '+2348012345678',
+        country_code: 'NG',
+        credit_cost: 2,
+        status: 'scheduled',
+        class: 'promotional',
+        campaign_id: 'cmp_1',
+        send_at: '2026-12-25T07:00:00Z',
+        created_at: '2026-12-24T21:00:00Z',
+      },
+    });
+
+    const msg = await client.sms.send({
+      phone_number: '+2348012345678',
+      message: 'Merry Christmas from Mavi School.',
+      type: 'marketing',
+      campaign: 'christmas-2026',
+    });
+
+    const sent = requests[0]!.body as Record<string, unknown>;
+    assert.equal(sent.type, 'marketing');
+    assert.equal(sent.campaign, 'christmas-2026');
+    assert.equal(msg.status, 'scheduled');
+    assert.equal(msg.campaign_id, 'cmp_1');
+  });
+
+  it('posts phone_numbers for a batch', async () => {
+    const { client, requests } = stubClient({
+      status: 202,
+      body: { batch_id: 'b1', status: 'processing', total: 2, created_at: '2026-12-24T10:00:00Z' },
+    });
+
+    const batch = await client.sms.sendBatch({
+      phone_numbers: ['+2348012345678', '+2348012345679'],
+      message: 'Your order has shipped.',
+    });
+
+    assert.equal(requests[0]!.url, 'https://api.test.local/v1/sms/send');
+    const sent = requests[0]!.body as Record<string, unknown>;
+    assert.deepEqual(sent.phone_numbers, ['+2348012345678', '+2348012345679']);
+    assert.equal(batch.batch_id, 'b1');
+    assert.equal(batch.total, 2);
+  });
+
+  it('reads a batch', async () => {
+    const { client, requests } = stubClient({
+      body: {
+        batch_id: 'b1',
+        status: 'completed',
+        total: 2,
+        accepted: 1,
+        failed: 1,
+        pending: 0,
+        created_at: '2026-12-24T10:00:00Z',
+        results: [
+          { phone_number: '+2348012345678', status: 'accepted', id: 'msg_1' },
+          { phone_number: '+2348012345679', status: 'failed', error_type: 'invalid_phone' },
+        ],
+      },
+    });
+
+    const batch = await client.sms.getBatch('b1');
+
+    assert.equal(requests[0]!.url, 'https://api.test.local/v1/sms/batches/b1');
+    assert.equal(batch.results[1]!.error_type, 'invalid_phone');
+  });
+
+  it('validates a batch locally', async () => {
+    const { client, requests } = stubClient({ body: {} });
+
+    await assert.rejects(client.sms.sendBatch({ phone_numbers: [], message: 'hi' }), ValidationError);
+    // @ts-expect-error deliberately omitting message
+    await assert.rejects(client.sms.sendBatch({ phone_numbers: ['+2348012345678'] }), ValidationError);
+    await assert.rejects(client.sms.getBatch(''), ValidationError);
+
+    assert.equal(requests.length, 0);
+  });
+});
+
 describe('sms.get', () => {
   it('returns the message with metadata', async () => {
     const { client } = stubClient({
