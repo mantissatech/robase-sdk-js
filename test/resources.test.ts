@@ -41,6 +41,42 @@ describe('otp.send', () => {
   });
 });
 
+describe('otp.send by email', () => {
+  it('posts the address and returns the email record id', async () => {
+    const { client, requests } = stubClient({
+      body: {
+        id: '7f3a1c9e-0000-4000-8000-000000000002',
+        email: 'user@example.com',
+        channel: 'email',
+        email_id: 'e1',
+        credit_cost: 0,
+        status: 'sent',
+        code_length: 6,
+        expires_at: '2027-01-15T10:10:00Z',
+        created_at: '2027-01-15T10:00:00Z',
+      },
+    });
+
+    const sent = await client.otp.send({ email: 'user@example.com', language: 'fr' });
+
+    assert.deepEqual(requests[0]!.body, { email: 'user@example.com', language: 'fr' });
+    assert.equal(sent.channel, 'email');
+    assert.equal(sent.email_id, 'e1');
+  });
+
+  it('refuses a phone number and an address together', async () => {
+    const { client, requests } = stubClient({ body: {} });
+    const both = { phone_number: '+2348012345678', email: 'user@example.com' };
+    await assert.rejects(
+      // The types refuse this too.
+      client.otp.send(both as never),
+      /not both/,
+    );
+    await assert.rejects(client.otp.send({} as never), /phone_number or email is required/);
+    assert.equal(requests.length, 0);
+  });
+});
+
 describe('otp.verify', () => {
   it('sends otp_id, not id', async () => {
     const { client, requests } = stubClient({

@@ -28,6 +28,16 @@ export type WebhookEvent =
   | 'credit_balance.exhausted'
   | 'credit_balance.topped_up';
 
+/** The data of an `email.*` event. */
+export interface EmailWebhookData {
+  email_id: string;
+  from: string;
+  to: string[];
+  subject: string;
+  created_at: string;
+  tags: { name: string; value: string }[] | null;
+}
+
 export interface OTPWebhookData {
   id: string;
   phone_number: string;
@@ -64,14 +74,18 @@ export interface CreditWebhookData {
 export type WebhookPayload =
   | {
       event:
-        | 'sms.blocked'
-        | 'sms.batch.held'
-        | 'sms.batch.completed'
         | 'email.sent'
         | 'email.delivered'
         | 'email.bounced'
         | 'email.complained'
         | 'email.failed';
+      timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
+      data: EmailWebhookData;
+    }
+  | {
+      event: 'sms.blocked' | 'sms.batch.held' | 'sms.batch.completed';
       timestamp: string;
       /** `test` for a sandbox event. Absent on a live event. */
       mode?: 'test';

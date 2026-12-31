@@ -2,6 +2,8 @@ import type { Robase, RequestOptions } from './client.ts';
 import { ValidationError } from './errors.ts';
 import type {
   OTP,
+  SendOTPEmailParams,
+  SendOTPEmailResponse,
   SendOTPParams,
   SendOTPResponse,
   VerifyOTPParams,
@@ -17,26 +19,44 @@ export class OTPResource {
   }
 
   /**
-   * Generates a code and delivers it by SMS.
+   * Generates a code and delivers it by SMS or by email.
    *
-   * The credit charge is applied before this resolves; delivery itself is
-   * asynchronous, so a `pending` status is the normal success case.
+   * Give `phone_number` or `email`, never both. The credit charge is applied
+   * before this resolves; delivery itself is asynchronous, so a `pending`
+   * status is the normal success case.
    *
    * ```ts
    * const sent = await robase.otp.send({ phone_number: '+2348012345678' });
+   * const mailed = await robase.otp.send({ email: 'user@example.com' });
    * ```
    */
   async send(
+    params: SendOTPEmailParams,
+    options?: RequestOptions,
+  ): Promise<SendOTPEmailResponse>;
+  async send(
     params: SendOTPParams,
     options?: RequestOptions,
-  ): Promise<SendOTPResponse> {
-    if (!params?.phone_number) {
+  ): Promise<SendOTPResponse>;
+  async send(
+    params: SendOTPParams | SendOTPEmailParams,
+    options?: RequestOptions,
+  ): Promise<SendOTPResponse | SendOTPEmailResponse> {
+    const phone = (params as SendOTPParams | undefined)?.phone_number;
+    const email = (params as SendOTPEmailParams | undefined)?.email;
+    if (phone && email) {
       throw new ValidationError({
         type: 'validation_error',
-        message: 'phone_number is required',
+        message: 'give phone_number or email, not both',
       });
     }
-    return this.#client.request<SendOTPResponse>(
+    if (!phone && !email) {
+      throw new ValidationError({
+        type: 'validation_error',
+        message: 'phone_number or email is required',
+      });
+    }
+    return this.#client.request<SendOTPResponse | SendOTPEmailResponse>(
       'POST',
       '/v1/otp/send',
       params,
