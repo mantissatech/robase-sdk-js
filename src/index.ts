@@ -48,6 +48,7 @@ export type { ListEventsParams, ListRequestsParams } from './developer.ts';
 
 export {
   AuthenticationError,
+  PermissionError,
   ConflictError,
   ConnectionError,
   InsufficientCreditsError,

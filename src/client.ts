@@ -230,7 +230,20 @@ export class Robase {
         continue;
       }
 
-      const text = await response.text();
+      let text: string;
+      try {
+        text = await response.text();
+      } catch (cause) {
+        // The body broke off in transit.
+        if (options.signal?.aborted || attempt >= budget) {
+          throw new ConnectionError(
+            `Response from ${path} was cut off: ${(cause as Error)?.message ?? cause}`,
+            cause,
+          );
+        }
+        await sleep(backoffMs(attempt));
+        continue;
+      }
 
       if (response.ok) {
         if (!text) return undefined as T;
@@ -248,7 +261,10 @@ export class Robase {
       }
 
       const error = errorFromResponse(response, text);
-      if (attempt < budget && isRetryable(response.status)) {
+      // A wait longer than the cap is the caller's to handle.
+      const waitTooLong =
+        error.retryAfter !== undefined && error.retryAfter * 1000 > MAX_RETRY_BACKOFF_MS;
+      if (attempt < budget && isRetryable(response.status) && !waitTooLong) {
         await sleep(backoffMs(attempt, error.retryAfter));
         continue;
       }

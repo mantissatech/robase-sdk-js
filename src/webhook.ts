@@ -16,6 +16,9 @@ export type WebhookEvent =
   | 'sms.sent'
   | 'sms.delivered'
   | 'sms.failed'
+  | 'sms.blocked'
+  | 'sms.batch.held'
+  | 'sms.batch.completed'
   | 'email.sent'
   | 'email.delivered'
   | 'email.bounced'
@@ -80,6 +83,13 @@ export type WebhookPayload =
       /** `test` for a sandbox event. Absent on a live event. */
       mode?: 'test';
       data: EmailWebhookData;
+    }
+  | {
+      event: 'sms.blocked' | 'sms.batch.held' | 'sms.batch.completed';
+      timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
+      data: Record<string, unknown>;
     }
   | {
       event: 'otp.sent' | 'otp.delivered' | 'otp.verified' | 'otp.expired' | 'otp.failed';

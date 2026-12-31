@@ -68,6 +68,12 @@ export class RobaseError extends Error {
 /** The API key is missing, malformed, or unknown (401). */
 export class AuthenticationError extends RobaseError {}
 
+/**
+ * The key is valid but the action is not allowed (403): a KYC hold, a
+ * suspension, a blocked country. Read `type` for the cause.
+ */
+export class PermissionError extends AuthenticationError {}
+
 /** The request body failed validation (400). */
 export class ValidationError extends RobaseError {}
 
@@ -115,8 +121,9 @@ function classFor(status: number, type: string): typeof RobaseError {
     case 400:
       return ValidationError;
     case 401:
+      return AuthenticationError;
     case 403:
-      return type === 'spam_detected' ? SpamDetectedError : AuthenticationError;
+      return type === 'spam_detected' ? SpamDetectedError : PermissionError;
     case 402:
       return InsufficientCreditsError;
     case 404:
