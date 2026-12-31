@@ -4,6 +4,18 @@ export type { FetchLike, RequestOptions, RobaseOptions } from './client.ts';
 export { OTPResource } from './otp.ts';
 export { SMSResource } from './sms.ts';
 export { SenderIDsResource } from './sender-ids.ts';
+export { DomainsResource, EmailsResource } from './emails.ts';
+export type {
+  Domain,
+  DomainRecord,
+  DomainStatus,
+  Email,
+  EmailList,
+  EmailStatus,
+  EmailTag,
+  ListEmailsParams,
+  SendEmailParams,
+} from './emails.ts';
 export { SandboxResource } from './sandbox.ts';
 export type { SandboxInboxParams } from './sandbox.ts';
 export { EventsResource, RequestsResource } from './developer.ts';
@@ -58,6 +70,7 @@ export {
 } from './webhook.ts';
 export type {
   CreditWebhookData,
+  EmailWebhookData,
   OTPWebhookData,
   SMSWebhookData,
   WebhookEvent,

@@ -16,9 +16,24 @@ export type WebhookEvent =
   | 'sms.sent'
   | 'sms.delivered'
   | 'sms.failed'
+  | 'email.sent'
+  | 'email.delivered'
+  | 'email.bounced'
+  | 'email.complained'
+  | 'email.failed'
   | 'credit_balance.low'
   | 'credit_balance.exhausted'
   | 'credit_balance.topped_up';
+
+/** The data of an `email.*` event. */
+export interface EmailWebhookData {
+  email_id: string;
+  from: string;
+  to: string[];
+  subject: string;
+  created_at: string;
+  tags: { name: string; value: string }[] | null;
+}
 
 export interface OTPWebhookData {
   id: string;
@@ -54,6 +69,18 @@ export interface CreditWebhookData {
  * a `switch` on it narrows the payload type.
  */
 export type WebhookPayload =
+  | {
+      event:
+        | 'email.sent'
+        | 'email.delivered'
+        | 'email.bounced'
+        | 'email.complained'
+        | 'email.failed';
+      timestamp: string;
+      /** `test` for a sandbox event. Absent on a live event. */
+      mode?: 'test';
+      data: EmailWebhookData;
+    }
   | {
       event: 'otp.sent' | 'otp.delivered' | 'otp.verified' | 'otp.expired' | 'otp.failed';
       timestamp: string;

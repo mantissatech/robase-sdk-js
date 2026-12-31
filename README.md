@@ -148,6 +148,42 @@ await robase.otp.send({ phone_number: '+2348012345678', sender_id: 'MAVIPAY' });
 A name that is not approved for the country throws a `SenderIDError` with
 `type === 'sender_id_not_approved'`. Nothing is charged.
 
+### Email
+
+| Method | Endpoint |
+|---|---|
+| `robase.emails.send(params, options?)` | `POST /v1/emails` |
+| `robase.emails.sendBatch(emails, options?)` | `POST /v1/emails/batch` |
+| `robase.emails.get(id, options?)` | `GET /v1/emails/{id}` |
+| `robase.emails.list(params?, options?)` | `GET /v1/emails` |
+| `robase.domains.create({ name }, options?)` | `POST /v1/domains` |
+| `robase.domains.list(options?)` | `GET /v1/domains` |
+| `robase.domains.get(id, options?)` | `GET /v1/domains/{id}` |
+| `robase.domains.verify(id, options?)` | `POST /v1/domains/{id}/verify` |
+| `robase.domains.remove(id, options?)` | `DELETE /v1/domains/{id}` |
+
+Add a domain, put its DNS records at your DNS host, then verify it. A key
+needs the `email:send` scope to send.
+
+```ts
+const domain = await robase.domains.create({ name: 'mail.acme.com' });
+domain.records; // the DNS records to add
+await robase.domains.verify(domain.id);
+
+const { id } = await robase.emails.send({
+  from: 'Acme <hello@mail.acme.com>',
+  to: 'ada@example.com',
+  subject: 'Your receipt',
+  html: '<p>Thank you for your order.</p>',
+});
+
+const email = await robase.emails.get(id);
+email.last_event; // 'queued', 'sent', 'delivered', 'bounced', ...
+```
+
+A batch has 1 to 100 emails. Each email is checked before one is sent.
+Attachments, scheduled sends and templates are not supported yet.
+
 ### Sandbox
 
 A test key starts with `robe_test_`. With a test key, no message reaches a phone

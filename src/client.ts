@@ -5,6 +5,7 @@ import {
   errorFromResponse,
 } from './errors.ts';
 import { EventsResource, RequestsResource } from './developer.ts';
+import { DomainsResource, EmailsResource } from './emails.ts';
 import { OTPResource } from './otp.ts';
 import { SandboxResource } from './sandbox.ts';
 import { SenderIDsResource } from './sender-ids.ts';
@@ -75,6 +76,10 @@ export class Robase {
   readonly sms: SMSResource;
   /** The `/v1/sender-ids` endpoint. */
   readonly senderIds: SenderIDsResource;
+  /** The `/v1/emails` endpoints. */
+  readonly emails: EmailsResource;
+  /** The `/v1/domains` endpoints. */
+  readonly domains: DomainsResource;
   /** The `/v1/sandbox` endpoints. Test keys only. */
   readonly sandbox: SandboxResource;
   /** The `/v1/requests` endpoints. */
@@ -135,6 +140,8 @@ export class Robase {
     this.otp = new OTPResource(this);
     this.sms = new SMSResource(this);
     this.senderIds = new SenderIDsResource(this);
+    this.emails = new EmailsResource(this);
+    this.domains = new DomainsResource(this);
     this.sandbox = new SandboxResource(this);
     this.requests = new RequestsResource(this);
     this.events = new EventsResource(this);
@@ -156,7 +163,7 @@ export class Robase {
    * Issues an API call and returns the decoded body. Internal — use the resources.
    */
   async request<T>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'DELETE',
     path: string,
     body?: unknown,
     options: RequestOptions = {},
