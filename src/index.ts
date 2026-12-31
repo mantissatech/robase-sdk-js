@@ -6,17 +6,40 @@ export { SMSResource } from './sms.ts';
 export { SenderIDsResource } from './sender-ids.ts';
 export { DomainsResource, EmailsResource } from './emails.ts';
 export type {
+  ContentEmailParams,
   Domain,
   DomainRecord,
   DomainStatus,
   Email,
   EmailAttachment,
+  EmailFields,
   EmailList,
   EmailStatus,
   EmailTag,
   ListEmailsParams,
   SendEmailParams,
+  TemplateEmailParams,
 } from './emails.ts';
+export {
+  BroadcastsResource,
+  ContactsResource,
+  SegmentsResource,
+  TemplatesResource,
+} from './audience.ts';
+export type {
+  Broadcast,
+  BroadcastParams,
+  BroadcastStatus,
+  Contact,
+  ContactParams,
+  ContactProperty,
+  CreateBroadcastParams,
+  PageParams,
+  Segment,
+  Template,
+  TemplateParams,
+  TemplateVariable,
+} from './audience.ts';
 export { SandboxResource } from './sandbox.ts';
 export type { SandboxInboxParams } from './sandbox.ts';
 export { EventsResource, RequestsResource } from './developer.ts';

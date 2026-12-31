@@ -16,15 +16,10 @@ export interface EmailAttachment {
   content_id?: string;
 }
 
-/** The body of `emails.send`. Give `html`, `text` or both. */
-export interface SendEmailParams {
-  /** `Name <address>` or an address on a verified domain. */
-  from: string;
+/** The fields each send takes. */
+export interface EmailFields {
   /** One address or up to 50. */
   to: string | string[];
-  subject: string;
-  html?: string;
-  text?: string;
   cc?: string | string[];
   bcc?: string | string[];
   reply_to?: string | string[];
@@ -35,6 +30,29 @@ export interface SendEmailParams {
   /** An ISO 8601 time, 30 days ahead at most. Not allowed in a batch. */
   scheduled_at?: string;
 }
+
+/** A send with its own content. Give `html`, `text` or both. */
+export interface ContentEmailParams extends EmailFields {
+  /** `Name <address>` or an address on a verified domain. */
+  from: string;
+  subject: string;
+  html?: string;
+  text?: string;
+  template?: undefined;
+}
+
+/** A send with a published template. */
+export interface TemplateEmailParams extends EmailFields {
+  /** The template, by ID or alias, and a value for each variable. */
+  template: { id: string; variables?: Record<string, string | number> };
+  /** Wins over the sender of the template. */
+  from?: string;
+  /** Wins over the subject of the template. */
+  subject?: string;
+}
+
+/** The body of `emails.send`. */
+export type SendEmailParams = ContentEmailParams | TemplateEmailParams;
 
 /** The state of an email. */
 export type EmailStatus =

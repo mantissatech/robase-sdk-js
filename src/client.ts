@@ -5,6 +5,12 @@ import {
   errorFromResponse,
 } from './errors.ts';
 import { EventsResource, RequestsResource } from './developer.ts';
+import {
+  BroadcastsResource,
+  ContactsResource,
+  SegmentsResource,
+  TemplatesResource,
+} from './audience.ts';
 import { DomainsResource, EmailsResource } from './emails.ts';
 import { OTPResource } from './otp.ts';
 import { SandboxResource } from './sandbox.ts';
@@ -80,6 +86,14 @@ export class Robase {
   readonly emails: EmailsResource;
   /** The `/v1/domains` endpoints. */
   readonly domains: DomainsResource;
+  /** The `/v1/templates` endpoints. */
+  readonly templates: TemplatesResource;
+  /** The `/v1/contacts` endpoints. */
+  readonly contacts: ContactsResource;
+  /** The `/v1/segments` endpoints. */
+  readonly segments: SegmentsResource;
+  /** The `/v1/broadcasts` endpoints. */
+  readonly broadcasts: BroadcastsResource;
   /** The `/v1/sandbox` endpoints. Test keys only. */
   readonly sandbox: SandboxResource;
   /** The `/v1/requests` endpoints. */
@@ -142,6 +156,10 @@ export class Robase {
     this.senderIds = new SenderIDsResource(this);
     this.emails = new EmailsResource(this);
     this.domains = new DomainsResource(this);
+    this.templates = new TemplatesResource(this);
+    this.contacts = new ContactsResource(this);
+    this.segments = new SegmentsResource(this);
+    this.broadcasts = new BroadcastsResource(this);
     this.sandbox = new SandboxResource(this);
     this.requests = new RequestsResource(this);
     this.events = new EventsResource(this);
