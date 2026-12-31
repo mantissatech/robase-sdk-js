@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 
 import {
+  PermissionError,
   AuthenticationError,
   ConflictError,
   ConnectionError,
@@ -162,6 +163,30 @@ describe('error mapping', () => {
 });
 
 describe('retries', () => {
+  it('does not retry when Retry-After is longer than the cap', async () => {
+    const { client, requests } = stubClient(
+      [
+        { status: 429, body: { error: { type: 'rate_limited', message: 'slow' } }, headers: { 'retry-after': '30' } },
+        { body: { id: 'otp_1' } },
+      ],
+      { maxRetries: 2 },
+    );
+    await assert.rejects(client.otp.send({ phone_number: '+2348012345678' }), RateLimitError);
+    assert.equal(requests.length, 1);
+  });
+
+  it('maps a 403 that is not spam to PermissionError', async () => {
+    const { client } = stubClient({
+      status: 403,
+      body: { error: { type: 'kyc_required', message: 'verify first' } },
+    });
+    await assert.rejects(client.otp.send({ phone_number: '+2348012345678' }), (error: unknown) => {
+      assert.ok(error instanceof PermissionError);
+      assert.ok(error instanceof AuthenticationError);
+      return true;
+    });
+  });
+
   it('retries a 429 then succeeds', async () => {
     const { client, requests } = stubClient(
       [
