@@ -251,6 +251,7 @@ A send uses the published content. Publish again after a change.
 | `robase.segments.remove(id, options?)` | `DELETE /v1/segments/{id}` |
 | `robase.segments.contacts(id, params?, options?)` | `GET /v1/segments/{id}/contacts` |
 | `robase.contacts.create(params, options?)` | `POST /v1/contacts` |
+| `robase.contacts.import({ contacts, segment_id? }, options?)` | `POST /v1/contacts/import` |
 | `robase.contacts.list(params?, options?)` | `GET /v1/contacts` |
 | `robase.contacts.get(idOrEmail, options?)` | `GET /v1/contacts/{id}` |
 | `robase.contacts.update(idOrEmail, params, options?)` | `PATCH /v1/contacts/{id}` |
@@ -262,6 +263,7 @@ A send uses the published content. Publish again after a change.
 | `robase.broadcasts.list(params?, options?)` | `GET /v1/broadcasts` |
 | `robase.broadcasts.get(id, options?)` | `GET /v1/broadcasts/{id}` |
 | `robase.broadcasts.update(id, params, options?)` | `PATCH /v1/broadcasts/{id}` |
+| `robase.broadcasts.test(id, { to }, options?)` | `POST /v1/broadcasts/{id}/test` |
 | `robase.broadcasts.send(id, { scheduled_at }?, options?)` | `POST /v1/broadcasts/{id}/send` |
 | `robase.broadcasts.cancel(id, options?)` | `POST /v1/broadcasts/{id}/cancel` |
 | `robase.broadcasts.duplicate(id, options?)` | `POST /v1/broadcasts/{id}/duplicate` |

@@ -31,6 +31,7 @@ export type {
   BroadcastParams,
   BroadcastStatus,
   Contact,
+  ContactImport,
   ContactParams,
   ContactProperty,
   CreateBroadcastParams,

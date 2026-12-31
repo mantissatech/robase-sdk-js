@@ -195,6 +195,15 @@ export class TemplatesResource {
 }
 
 /** The `/v1/contacts` endpoints. Access via `robase.contacts`. */
+/** The result of a contact import. */
+export interface ContactImport {
+  object: 'contact_import';
+  created: number;
+  existing: number;
+  /** Rows that are not valid, by position from 0. */
+  invalid: { index: number; reason: string }[];
+}
+
 export class ContactsResource {
   readonly #client: Robase;
 
@@ -208,6 +217,14 @@ export class ContactsResource {
     options?: RequestOptions,
   ): Promise<Ref<'contact'>> {
     return this.#client.request('POST', '/v1/contacts', params, options);
+  }
+
+  /** Adds 1 to 1,000 contacts. A known email is not changed. */
+  async import(
+    params: { contacts: (ContactParams & { email: string })[]; segment_id?: string },
+    options?: RequestOptions,
+  ): Promise<ContactImport> {
+    return this.#client.request('POST', '/v1/contacts/import', params, options);
   }
 
   /** Lists contacts, newest first. */
@@ -361,6 +378,15 @@ export class BroadcastsResource {
     options?: RequestOptions,
   ): Promise<{ id: string }> {
     return this.#client.request('POST', `/v1/broadcasts/${seg(id)}/send`, params, options);
+  }
+
+  /** Sends the content to 1 to 3 addresses as normal emails. */
+  async test(
+    id: string,
+    params: { to: string[] },
+    options?: RequestOptions,
+  ): Promise<{ object: 'list'; data: { id: string }[] }> {
+    return this.#client.request('POST', `/v1/broadcasts/${seg(id)}/test`, params, options);
   }
 
   /** Stops a broadcast that waits or is in a send. */

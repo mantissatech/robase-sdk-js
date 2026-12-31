@@ -129,6 +129,17 @@ describe('broadcasts', () => {
     assert.deepEqual(requests[2]!.body, {});
   });
 
+  it('imports contacts and sends a test', async () => {
+    const { client, requests } = stubClient({ body: { object: 'contact_import', created: 1 } });
+    const body = { segment_id: 'seg_1', contacts: [{ email: 'ada@example.com' }] };
+    await client.contacts.import(body);
+    assert.equal(requests[0]!.url, `${base}/contacts/import`);
+    assert.deepEqual(requests[0]!.body, body);
+    await client.broadcasts.test('brd_1', { to: ['me@example.com'] });
+    assert.equal(requests[1]!.url, `${base}/broadcasts/brd_1/test`);
+    assert.deepEqual(requests[1]!.body, { to: ['me@example.com'] });
+  });
+
   it('calls the other broadcast routes', async () => {
     const { client, requests } = stubClient({ body: { object: 'broadcast', id: 'brd_1' } });
     await client.broadcasts.create({ ...{ segment_id: 'seg_1' }, send: true });
